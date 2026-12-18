@@ -1,0 +1,6 @@
+{
+  "name": "S.P. Sandhu Honey Bee Farm",
+  "description": "Pure, raw & unprocessed honey sustainably harvested at S.P. Sandhu Honey Bee Farm in Punjab, India — direct from our hives to your home.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
