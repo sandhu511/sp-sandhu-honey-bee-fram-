@@ -3,16 +3,22 @@ import {
   CheckCircle2,
   Clock,
   Instagram,
+  Lock,
   MapPin,
   MessageCircle,
   Phone,
   Send,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { ADMIN_TRANSLATIONS } from '../data/adminTranslations';
 import { FARM_CONFIG, HONEY_PRODUCTS, buildWhatsAppUrl } from '../data/farmData';
 import { addOrder } from '../data/ordersStore';
 import { TRANSLATIONS } from '../data/translations';
 import { HexBeeMark, RevealSection } from './RevealSection';
+
+interface ContactFooterSectionProps {
+  onOpenOwnerAdmin?: () => void;
+}
 
 interface InquiryFormValues {
   name: string;
@@ -27,9 +33,12 @@ interface InquiryErrors {
   message?: string;
 }
 
-export const ContactFooterSection: React.FC = () => {
+export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
+  onOpenOwnerAdmin,
+}) => {
   const { language } = useLanguage();
   const t = TRANSLATIONS[language];
+  const at = ADMIN_TRANSLATIONS[language];
 
   const productOptions = useMemo(
     () => [
@@ -447,6 +456,16 @@ export const ContactFooterSection: React.FC = () => {
             <a href="#contact" className="hover:text-[#D99B26] transition-colors">
               {t.nav.contact}
             </a>
+            {onOpenOwnerAdmin && (
+              <button
+                type="button"
+                onClick={onOpenOwnerAdmin}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[#D99B26]/35 text-[#FAF7F0]/85 hover:text-[#D99B26] hover:border-[#D99B26] transition-colors"
+              >
+                <Lock className="w-3.5 h-3.5 text-[#D99B26]" aria-hidden="true" />
+                <span>{at.footerOwnerLink}</span>
+              </button>
+            )}
           </div>
         </div>
       </footer>

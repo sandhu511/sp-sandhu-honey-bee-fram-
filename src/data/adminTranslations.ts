@@ -97,7 +97,7 @@ export interface AdminTranslations {
 
 export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
   en: {
-    footerOwnerLink: 'Owner Login',
+    footerOwnerLink: 'Admin Panel',
     lockScreen: {
       badge: 'Owner-Only Access',
       title: 'Owner Order & Payment Panel',
@@ -214,7 +214,7 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
   },
 
   pa: {
-    footerOwnerLink: 'ਮਾਲਕ ਲੌਗਇਨ',
+    footerOwnerLink: 'ਐਡਮਿਨ ਪੈਨਲ',
     lockScreen: {
       badge: 'ਸਿਰਫ਼ ਮਾਲਕ ਲਈ',
       title: 'ਮਾਲਕ ਆਰਡਰ ਅਤੇ ਭੁਗਤਾਨ ਪੈਨਲ',

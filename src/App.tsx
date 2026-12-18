@@ -33,6 +33,13 @@ export default function App() {
     };
   }, []);
 
+  const handleOpenAdmin = () => {
+    setAdminOpen(true);
+    if (typeof window !== 'undefined' && !isAdminLocation()) {
+      window.history.pushState(null, '', '/admin');
+    }
+  };
+
   const handleCloseAdmin = () => {
     setAdminOpen(false);
     if (typeof window !== 'undefined') {
@@ -54,7 +61,7 @@ export default function App() {
             <PurityProcessSection />
             <TestimonialsSection />
             <BulkOrderBanner />
-            <ContactFooterSection />
+            <ContactFooterSection onOpenOwnerAdmin={handleOpenAdmin} />
           </main>
           <FloatingWhatsAppButton />
         </div>
