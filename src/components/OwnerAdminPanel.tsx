@@ -32,8 +32,11 @@ import {
   addOrder,
   deleteOrder,
   exportOrdersToCsv,
+  getAuthLockRemainingSeconds,
   isOwnerSessionUnlocked,
   loadOrders,
+  recordFailedAuthAttempt,
+  resetAuthAttempts,
   seedSampleOrders,
   setOwnerPasscode,
   setOwnerSessionUnlocked,
@@ -132,6 +135,9 @@ export const OwnerAdminPanel: React.FC<OwnerAdminPanelProps> = ({
   const [passcodeInput, setPasscodeInput] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [lockSeconds, setLockSeconds] = useState<number>(() =>
+    getAuthLockRemainingSeconds(),
+  );
 
   const [orders, setOrders] = useState<HoneyOrder[]>(() => loadOrders());
   const [searchQuery, setSearchQuery] = useState('');
@@ -163,7 +169,64 @@ export const OwnerAdminPanel: React.FC<OwnerAdminPanelProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     setOrders(loadOrders());
+    setLockSeconds(getAuthLockRemainingSeconds());
   }, [isOpen]);
+
+  // Prevent search engines from indexing the owner admin view
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    return () => {
+      document.head.removeChild(meta);
+    };
+  }, [isOpen]);
+
+  // Countdown timer for failed-login cooldown
+  useEffect(() => {
+    if (lockSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      const rem = getAuthLockRemainingSeconds();
+      setLockSeconds(rem);
+      if (rem <= 0) {
+        setAuthError('');
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [lockSeconds]);
+
+  // Auto-lock admin panel after 15 minutes of inactivity
+  useEffect(() => {
+    if (!isOpen || !unlocked) return;
+    const IDLE_LOCK_MS = 15 * 60 * 1000;
+    let timeoutId = window.setTimeout(() => {
+      setOwnerSessionUnlocked(false);
+      setUnlocked(false);
+      setPasscodeInput('');
+    }, IDLE_LOCK_MS);
+
+    const resetTimer = () => {
+      window.clearTimeout(timeoutId);
+      timeoutId = window.setTimeout(() => {
+        setOwnerSessionUnlocked(false);
+        setUnlocked(false);
+        setPasscodeInput('');
+      }, IDLE_LOCK_MS);
+    };
+
+    const events = ['mousedown', 'keydown', 'touchstart', 'scroll'] as const;
+    for (const ev of events) {
+      window.addEventListener(ev, resetTimer, { passive: true });
+    }
+    return () => {
+      window.clearTimeout(timeoutId);
+      for (const ev of events) {
+        window.removeEventListener(ev, resetTimer);
+      }
+    };
+  }, [isOpen, unlocked]);
 
   const kpis = useMemo(() => {
     let totalValue = 0;
@@ -214,14 +277,30 @@ export const OwnerAdminPanel: React.FC<OwnerAdminPanelProps> = ({
 
   const handleUnlock = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const currentLock = getAuthLockRemainingSeconds();
+    if (currentLock > 0) {
+      setLockSeconds(currentLock);
+      setAuthError(at.lockScreen.lockedOutMessage(currentLock));
+      return;
+    }
+
     if (verifyOwnerPasscode(passcodeInput)) {
+      resetAuthAttempts();
+      setLockSeconds(0);
       setOwnerSessionUnlocked(true);
       setUnlocked(true);
       setAuthError('');
       setPasscodeInput('');
       setOrders(loadOrders());
     } else {
-      setAuthError(at.lockScreen.wrongPasscode);
+      const triggeredLock = recordFailedAuthAttempt();
+      setPasscodeInput('');
+      if (triggeredLock > 0) {
+        setLockSeconds(triggeredLock);
+        setAuthError(at.lockScreen.lockedOutMessage(triggeredLock));
+      } else {
+        setAuthError(at.lockScreen.wrongPasscode);
+      }
     }
   };
 
@@ -445,13 +524,14 @@ export const OwnerAdminPanel: React.FC<OwnerAdminPanelProps> = ({
                   id="owner-passcode-input"
                   type={showPasscode ? 'text' : 'password'}
                   value={passcodeInput}
+                  disabled={lockSeconds > 0}
                   onChange={(e) => {
                     setPasscodeInput(e.target.value);
                     if (authError) setAuthError('');
                   }}
                   placeholder={at.lockScreen.passcodePlaceholder}
                   autoFocus
-                  className="w-full px-3.5 py-2.5 pr-11 rounded-lg border border-[#1F3A2B]/25 bg-[#FFFFFF] text-sm text-[#2C2C2C] focus:outline-none focus:ring-2 focus:ring-[#D99B26]"
+                  className="w-full px-3.5 py-2.5 pr-11 rounded-lg border border-[#1F3A2B]/25 bg-[#FFFFFF] disabled:bg-[#F3EFE4] text-sm text-[#2C2C2C] focus:outline-none focus:ring-2 focus:ring-[#D99B26]"
                 />
                 <button
                   type="button"
@@ -466,9 +546,11 @@ export const OwnerAdminPanel: React.FC<OwnerAdminPanelProps> = ({
                   )}
                 </button>
               </div>
-              {authError && (
+              {(lockSeconds > 0 || authError) && (
                 <p className="text-xs text-red-700 mt-1.5" role="alert">
-                  {authError}
+                  {lockSeconds > 0
+                    ? at.lockScreen.lockedOutMessage(lockSeconds)
+                    : authError}
                 </p>
               )}
               <p className="text-xs text-[#2C2C2C]/60 mt-2">{at.lockScreen.hintText}</p>
@@ -477,7 +559,8 @@ export const OwnerAdminPanel: React.FC<OwnerAdminPanelProps> = ({
             <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <button
                 type="submit"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#D99B26] hover:bg-[#B87E14] text-[#162B1F] text-sm font-semibold transition-colors"
+                disabled={lockSeconds > 0}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#D99B26] hover:bg-[#B87E14] disabled:opacity-50 text-[#162B1F] text-sm font-semibold transition-colors"
               >
                 <KeyRound className="w-4 h-4" aria-hidden="true" />
                 <span>{at.lockScreen.unlockButton}</span>

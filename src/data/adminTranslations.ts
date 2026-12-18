@@ -12,6 +12,7 @@ export interface AdminTranslations {
     unlockButton: string;
     cancelButton: string;
     wrongPasscode: string;
+    lockedOutMessage: (seconds: number) => string;
     hintText: string;
   };
   dashboard: {
@@ -108,6 +109,8 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
       unlockButton: 'Unlock Owner Panel',
       cancelButton: 'Back to Website',
       wrongPasscode: 'Incorrect passcode. Please try again.',
+      lockedOutMessage: (seconds) =>
+        `Too many failed attempts. Try again in ${seconds}s.`,
       hintText: 'Restricted to authorized farm owner only.',
     },
     dashboard: {
@@ -225,6 +228,8 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
       unlockButton: 'ਐਡਮਿਨ ਪੈਨਲ ਖੋਲ੍ਹੋ',
       cancelButton: 'ਵੈੱਬਸਾਈਟ ’ਤੇ ਵਾਪਸ ਜਾਓ',
       wrongPasscode: 'ਗਲਤ ਪਾਸਕੋਡ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+      lockedOutMessage: (seconds) =>
+        `ਬਹੁਤ ਵਾਰ ਗਲਤ ਕੋਸ਼ਿਸ਼ ਕੀਤੀ ਗਈ। ${seconds} ਸਕਿੰਟਾਂ ਬਾਅਦ ਕੋਸ਼ਿਸ਼ ਕਰੋ।`,
       hintText: 'ਸਿਰਫ਼ ਅਧਿਕਾਰਤ ਫਾਰਮ ਮਾਲਕ ਲਈ।',
     },
     dashboard: {
