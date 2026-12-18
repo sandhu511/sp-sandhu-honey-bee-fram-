@@ -504,3 +504,57 @@ export function exportOrdersToCsv(orders: HoneyOrder[]): void {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+const DAILY_INQUIRY_STORAGE_KEY = 'sp_sandhu_daily_inquiries_v1';
+export const MAX_DAILY_INQUIRIES = 2;
+
+function getTodayDateKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+interface DailyInquiryRecord {
+  date: string;
+  count: number;
+}
+
+function readTodayInquiryRecord(): DailyInquiryRecord {
+  const today = getTodayDateKey();
+  if (typeof window === 'undefined') return { date: today, count: 0 };
+  try {
+    const raw = window.localStorage.getItem(DAILY_INQUIRY_STORAGE_KEY);
+    if (!raw) return { date: today, count: 0 };
+    const parsed = JSON.parse(raw) as Partial<DailyInquiryRecord>;
+    if (parsed.date === today && typeof parsed.count === 'number' && parsed.count >= 0) {
+      return { date: today, count: parsed.count };
+    }
+    return { date: today, count: 0 };
+  } catch {
+    return { date: today, count: 0 };
+  }
+}
+
+export function getRemainingDailyInquiries(): number {
+  const record = readTodayInquiryRecord();
+  return Math.max(0, MAX_DAILY_INQUIRIES - record.count);
+}
+
+export function recordDailyInquirySubmission(): number {
+  const today = getTodayDateKey();
+  const current = readTodayInquiryRecord();
+  const nextCount = current.count + 1;
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(
+        DAILY_INQUIRY_STORAGE_KEY,
+        JSON.stringify({ date: today, count: nextCount }),
+      );
+    } catch {
+      // Ignore storage errors cleanly
+    }
+  }
+  return Math.max(0, MAX_DAILY_INQUIRIES - nextCount);
+}

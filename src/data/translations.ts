@@ -136,6 +136,8 @@ export interface SiteTranslations {
     messageLabel: string;
     messagePlaceholder: string;
     submitButton: string;
+    dailyLimitNote: (remaining: number) => string;
+    dailyLimitReached: string;
     bulkOption: string;
     giftingOption: string;
     validation: {
@@ -411,6 +413,12 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       messagePlaceholder:
         'Share preferred jar weights (500g, 1kg), delivery city, or bulk quantity...',
       submitButton: 'Submit Inquiry',
+      dailyLimitNote: (remaining) =>
+        remaining === 0
+          ? 'Daily limit reached (2 of 2 forms submitted today). For urgent orders, please call or message us on WhatsApp directly.'
+          : `Daily form limit: ${remaining} of 2 submissions remaining today.`,
+      dailyLimitReached:
+        'You have reached today’s limit of 2 form submissions. Please try again tomorrow or contact us on WhatsApp.',
       bulkOption: 'Bulk / Wholesale Order',
       giftingOption: 'Wedding / Festive Gift Hampers',
       validation: {
@@ -686,6 +694,12 @@ export const TRANSLATIONS: Record<Language, SiteTranslations> = {
       messagePlaceholder:
         'ਪਸੰਦੀਦਾ ਵਜ਼ਨ (500 ਗ੍ਰਾਮ, 1 ਕਿਲੋ), ਡਿਲੀਵਰੀ ਸ਼ਹਿਰ ਜਾਂ ਬਲਕ ਮਾਤਰਾ ਲਿਖੋ...',
       submitButton: 'ਪੁੱਛਗਿੱਛ ਭੇਜੋ',
+      dailyLimitNote: (remaining) =>
+        remaining === 0
+          ? 'ਅੱਜ ਦੀ ਸੀਮਾ ਪੂਰੀ ਹੋ ਗਈ ਹੈ (ਅੱਜ 2 ਵਿੱਚੋਂ 2 ਫਾਰਮ ਭਰੇ ਜਾ ਚੁੱਕੇ ਹਨ)। ਤੁਰੰਤ ਆਰਡਰ ਲਈ ਕਿਰਪਾ ਕਰਕੇ ਸਾਨੂੰ ਸਿੱਧਾ ਕਾਲ ਜਾਂ ਵਟਸਐਪ ਕਰੋ।'
+          : `ਰੋਜ਼ਾਨਾ ਸੀਮਾ: ਅੱਜ 2 ਵਿੱਚੋਂ ${remaining} ਫਾਰਮ ਬਾਕੀ ਹਨ।`,
+      dailyLimitReached:
+        'ਅੱਜ ਦੀ 2 ਫਾਰਮ ਭਰਨ ਦੀ ਸੀਮਾ ਪੂਰੀ ਹੋ ਗਈ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਕੱਲ੍ਹ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਵਟਸਐਪ ’ਤੇ ਸੰਪਰਕ ਕਰੋ।',
       bulkOption: 'ਬਲਕ / ਥੋਕ ਆਰਡਰ',
       giftingOption: 'ਵਿਆਹ / ਤਿਉਹਾਰ ਤੋਹਫ਼ੇ ਹੈਂਪਰ',
       validation: {

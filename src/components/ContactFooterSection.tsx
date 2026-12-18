@@ -12,7 +12,11 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { ADMIN_TRANSLATIONS } from '../data/adminTranslations';
 import { FARM_CONFIG, HONEY_PRODUCTS, buildWhatsAppUrl } from '../data/farmData';
-import { addOrder } from '../data/ordersStore';
+import {
+  addOrder,
+  getRemainingDailyInquiries,
+  recordDailyInquirySubmission,
+} from '../data/ordersStore';
 import { TRANSLATIONS } from '../data/translations';
 import { HexBeeMark, RevealSection } from './RevealSection';
 
@@ -60,6 +64,10 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [submittedInquiry, setSubmittedInquiry] =
     useState<InquiryFormValues | null>(null);
+  const [remainingToday, setRemainingToday] = useState<number>(() =>
+    getRemainingDailyInquiries(),
+  );
+  const [limitError, setLimitError] = useState<string>('');
 
   useEffect(() => {
     setFormValues((prev) => ({
@@ -87,13 +95,23 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (getRemainingDailyInquiries() <= 0) {
+      setRemainingToday(0);
+      setLimitError(t.contact.dailyLimitReached);
+      return;
+    }
+
     const validationErrors = validate(formValues);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
     setErrors({});
+    setLimitError('');
     setSubmittedInquiry({ ...formValues });
+
+    const nextRemaining = recordDailyInquirySubmission();
+    setRemainingToday(nextRemaining);
 
     const msgLower = formValues.message.toLowerCase();
     const is1kg = msgLower.includes('1kg') || msgLower.includes('1 kg') || msgLower.includes('1 ਕਿਲੋ');
@@ -289,13 +307,19 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                         <span>{t.contact.submitted.sendWhatsApp}</span>
                       </a>
 
-                      <button
-                        type="button"
-                        onClick={handleResetInquiry}
-                        className="px-4 py-3 rounded-lg border border-[#1F3A2B]/20 text-sm font-medium text-[#1F3A2B] hover:bg-[#FAF7F0] transition-colors whitespace-nowrap"
-                      >
-                        {t.contact.submitted.submitAnother}
-                      </button>
+                      {remainingToday > 0 ? (
+                        <button
+                          type="button"
+                          onClick={handleResetInquiry}
+                          className="px-4 py-3 rounded-lg border border-[#1F3A2B]/20 text-sm font-medium text-[#1F3A2B] hover:bg-[#FAF7F0] transition-colors whitespace-nowrap"
+                        >
+                          {t.contact.submitted.submitAnother}
+                        </button>
+                      ) : (
+                        <p className="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                          {t.contact.dailyLimitNote(0)}
+                        </p>
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -306,6 +330,15 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                       </h3>
                       <p className="text-sm text-[#2C2C2C]/75 mt-1">
                         {t.contact.formSubtitle}
+                      </p>
+                      <p
+                        className={`mt-2.5 text-xs font-medium px-3 py-2 rounded-lg border ${
+                          remainingToday === 0
+                            ? 'bg-rose-50 text-rose-900 border-rose-200'
+                            : 'bg-[#FAF7F0] text-[#1F3A2B]/80 border-[#1F3A2B]/12'
+                        }`}
+                      >
+                        {t.contact.dailyLimitNote(remainingToday)}
                       </p>
                     </div>
 
@@ -421,9 +454,16 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
                       )}
                     </div>
 
+                    {limitError && (
+                      <p className="text-xs text-red-700 font-medium" role="alert">
+                        {limitError}
+                      </p>
+                    )}
+
                     <button
                       type="submit"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D99B26] hover:bg-[#B87E14] text-[#162B1F] text-sm font-semibold transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A2B]"
+                      disabled={remainingToday === 0}
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D99B26] hover:bg-[#B87E14] disabled:opacity-50 disabled:cursor-not-allowed text-[#162B1F] text-sm font-semibold transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A2B]"
                     >
                       <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{t.contact.submitButton}</span>
