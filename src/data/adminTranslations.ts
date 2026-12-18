@@ -108,7 +108,7 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
       unlockButton: 'Unlock Owner Panel',
       cancelButton: 'Back to Website',
       wrongPasscode: 'Incorrect passcode. Please try again.',
-      hintText: 'Default passcode: 6280 (you can change it after signing in).',
+      hintText: 'Restricted to authorized farm owner only.',
     },
     dashboard: {
       badge: 'Owner Admin Panel',
@@ -225,7 +225,7 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
       unlockButton: 'ਐਡਮਿਨ ਪੈਨਲ ਖੋਲ੍ਹੋ',
       cancelButton: 'ਵੈੱਬਸਾਈਟ ’ਤੇ ਵਾਪਸ ਜਾਓ',
       wrongPasscode: 'ਗਲਤ ਪਾਸਕੋਡ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-      hintText: 'ਡਿਫੌਲਟ ਪਾਸਕੋਡ: 6280 (ਅੰਦਰ ਜਾ ਕੇ ਬਦਲਿਆ ਜਾ ਸਕਦਾ ਹੈ)।',
+      hintText: 'ਸਿਰਫ਼ ਅਧਿਕਾਰਤ ਫਾਰਮ ਮਾਲਕ ਲਈ।',
     },
     dashboard: {
       badge: 'ਮਾਲਕ ਐਡਮਿਨ ਪੈਨਲ',
