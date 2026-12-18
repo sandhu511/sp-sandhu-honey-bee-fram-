@@ -845,7 +845,7 @@ export const OwnerAdminPanel: React.FC<OwnerAdminPanelProps> = ({
                           {hasPhone && (
                             <div className="flex items-center gap-2 mt-2">
                               <a
-                                href={`tel:${order.customerPhone.replace(/\s+/g, '')}`}
+                                href={`tel:${order.customerPhone.replace(/[^\d+]/g, '')}`}
                                 className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1F3A2B] hover:text-[#B87E14] underline underline-offset-2"
                               >
                                 <Phone className="w-3 h-3" aria-hidden="true" />

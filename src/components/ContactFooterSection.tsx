@@ -140,6 +140,8 @@ export const ContactFooterSection: React.FC<ContactFooterSectionProps> = ({
 
   const handleResetInquiry = () => {
     setSubmittedInquiry(null);
+    setRemainingToday(getRemainingDailyInquiries());
+    setLimitError('');
     setFormValues({
       name: '',
       phone: '',
