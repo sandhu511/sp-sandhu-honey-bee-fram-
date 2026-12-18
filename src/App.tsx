@@ -11,54 +11,54 @@ import { PurityProcessSection } from './components/PurityProcessSection';
 import { TestimonialsSection } from './components/TestimonialsSection';
 import { LanguageProvider } from './context/LanguageContext';
 
-function isAdminHash(): boolean {
+function isAdminLocation(): boolean {
   if (typeof window === 'undefined') return false;
-  return window.location.hash.toLowerCase() === '#admin';
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  return path === '/admin' || hash === '#admin';
 }
 
 export default function App() {
-  const [adminOpen, setAdminOpen] = useState<boolean>(() => isAdminHash());
+  const [adminOpen, setAdminOpen] = useState<boolean>(() => isAdminLocation());
 
   useEffect(() => {
-    const onHashChange = () => {
-      if (isAdminHash()) {
-        setAdminOpen(true);
-      }
+    const syncAdminRoute = () => {
+      setAdminOpen(isAdminLocation());
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncAdminRoute);
+    window.addEventListener('popstate', syncAdminRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncAdminRoute);
+      window.removeEventListener('popstate', syncAdminRoute);
+    };
   }, []);
-
-  const handleOpenAdmin = () => {
-    setAdminOpen(true);
-    if (typeof window !== 'undefined' && !isAdminHash()) {
-      window.history.replaceState(null, '', '#admin');
-    }
-  };
 
   const handleCloseAdmin = () => {
     setAdminOpen(false);
-    if (typeof window !== 'undefined' && isAdminHash()) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', '/');
     }
   };
 
   return (
     <LanguageProvider>
-      <div className="min-h-screen flex flex-col bg-[#FAF7F0] text-[#2C2C2C]">
-        <Navbar />
-        <main className="flex-1">
-          <HeroSection />
-          <ProductsSection />
-          <AboutFarmSection />
-          <PurityProcessSection />
-          <TestimonialsSection />
-          <BulkOrderBanner />
-          <ContactFooterSection onOpenOwnerAdmin={handleOpenAdmin} />
-        </main>
-        <FloatingWhatsAppButton />
-        <OwnerAdminPanel isOpen={adminOpen} onClose={handleCloseAdmin} />
-      </div>
+      {adminOpen ? (
+        <OwnerAdminPanel isOpen={true} onClose={handleCloseAdmin} />
+      ) : (
+        <div className="min-h-screen flex flex-col bg-[#FAF7F0] text-[#2C2C2C]">
+          <Navbar />
+          <main className="flex-1">
+            <HeroSection />
+            <ProductsSection />
+            <AboutFarmSection />
+            <PurityProcessSection />
+            <TestimonialsSection />
+            <BulkOrderBanner />
+            <ContactFooterSection />
+          </main>
+          <FloatingWhatsAppButton />
+        </div>
+      )}
     </LanguageProvider>
   );
 }
